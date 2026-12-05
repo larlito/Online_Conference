@@ -6,28 +6,25 @@ from datetime import datetime
 from datetime import timedelta
 from secrets import token_urlsafe
 
-from sqlalchemy.orm import Session
-
-from accounts import Account
-from accounts import Role
-from accounts import build_account
-from accounts import matches_password
-from conferences.models import Guest
-from conferences.models import GuestStatus
-from conferences.models import MeetingStatus
-from conferences.models import Message
-from conferences.models import Schedule
-from conferences.reports import attendance_csv
-from conferences.room import Room
-from storage.mappers import to_account
-from storage.mappers import to_room
-from storage.mappers import update_room
-from storage.mappers import utc
-from storage.models import AccountRow
-from storage.models import MeetingRow
-from storage.repositories import AccountRepository
-from storage.repositories import RoomRepository
-from usecases.errors import Problem
+from src.accounts import Account
+from src.accounts import Role
+from src.accounts import build_account
+from src.accounts import matches_password
+from src.conferences.models import Guest
+from src.conferences.models import GuestStatus
+from src.conferences.models import MeetingStatus
+from src.conferences.models import Message
+from src.conferences.models import Schedule
+from src.conferences.reports import attendance_csv
+from src.conferences.room import Room
+from src.storage.contracts import AccountRepository
+from src.storage.contracts import RoomRepository
+from src.storage.mappers import AccountMapper
+from src.storage.mappers import RoomMapper
+from src.storage.mappers import utc
+from src.storage.models import AccountRow
+from src.storage.models import MeetingRow
+from src.usecases.errors import Problem
 
 
 @dataclass(frozen=True)
@@ -49,12 +46,14 @@ class MeetingContext:
 
 
 class ConferenceService:
-    """Координирует действия пользователя в пределах одной SQLAlchemy Session."""
+    """Координирует действия пользователя через контракты репозиториев."""
 
-    def __init__(self, session: Session, clock: Callable[[], datetime]) -> None:
+    def __init__(
+        self, accounts: AccountRepository, rooms: RoomRepository, clock: Callable[[], datetime]
+    ) -> None:
         """Использует репозитории с общей транзакцией и передаваемыми часами."""
-        self.accounts = AccountRepository(session)
-        self.rooms = RoomRepository(session)
+        self.accounts = accounts
+        self.rooms = rooms
         self.clock = clock
 
     def bootstrap(self, email: str, password: str) -> None:
@@ -70,7 +69,7 @@ class ConferenceService:
         row = self.accounts.find(email)
         if row is None or row.blocked or not self._allowed(row, "sign_in"):
             raise Problem(401, "Проверьте адрес и пароль.")
-        account = to_account(row)
+        account = AccountMapper.to_domain(row)
         if not matches_password(account, password):
             raise Problem(401, "Проверьте адрес и пароль.")
         token = token_urlsafe(32)
@@ -104,7 +103,7 @@ class ConferenceService:
                 elif current.room.status == MeetingStatus.PLANNED:
                     current.room.cancel()
                 self._save(current)
-        return to_account(row)
+        return AccountMapper.to_domain(row)
 
     def list_meetings(self, token: str) -> list[Room]:
         """Возвращает собственные встречи с актуальными состояниями."""
@@ -276,7 +275,7 @@ class ConferenceService:
 
     def _context(self, row: MeetingRow) -> MeetingContext:
         """Восстанавливает агрегат и применяет истечение времени."""
-        room = to_room(row)
+        room = RoomMapper.to_domain(row)
         room.refresh(self.clock())
         current = MeetingContext(row, room)
         self._save(current)
@@ -285,7 +284,7 @@ class ConferenceService:
     @staticmethod
     def _save(current: MeetingContext) -> Room:
         """Передаёт изменённый агрегат мапперу в пределах транзакции."""
-        update_room(current.row, current.room)
+        RoomMapper.update_row(current.row, current.room)
         return current.room
 
     @staticmethod

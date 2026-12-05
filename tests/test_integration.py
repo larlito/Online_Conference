@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from accounts import Account
-from accounts import Accounts
-from cli import Console
-from conferences.reports import write_attendance
-from conferences.room import Room
-from conferences.service import Conferences
+from src.accounts import Account
+from src.accounts import Accounts
+from src.cli import Console
+from src.conferences.reports import write_attendance
+from src.conferences.room import Room
+from src.conferences.service import Conferences
 from tests.conftest import HOST
 from tests.conftest import PASSWORD
 from tests.conftest import Clock
@@ -50,7 +50,7 @@ def test_console_flow(
 ) -> None:
     """Проверяет команды README от входа до выгрузки."""
     clock, accounts, _, conferences, room = prepared
-    monkeypatch.setattr("cli.getpass", lambda _: PASSWORD)
+    monkeypatch.setattr("src.cli.getpass", lambda _: PASSWORD)
     console = Console(accounts, conferences, tmp_path)
     assert "организатор" in console.execute(f"login {HOST}")
     assert "Идёт" in console.execute("meeting start 1")

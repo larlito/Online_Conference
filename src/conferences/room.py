@@ -3,17 +3,17 @@
 from datetime import datetime
 from secrets import token_urlsafe
 
-from conferences.models import CAPACITY
-from conferences.models import ENTRY_WINDOW
-from conferences.models import RECONNECT_WINDOW
-from conferences.models import SPEAKER_LIMIT
-from conferences.models import Guest
-from conferences.models import GuestStatus
-from conferences.models import MeetingStatus
-from conferences.models import Message
-from conferences.models import Presence
-from conferences.models import Schedule
-from conferences.models import checked_text
+from src.conferences.models import CAPACITY
+from src.conferences.models import ENTRY_WINDOW
+from src.conferences.models import RECONNECT_WINDOW
+from src.conferences.models import SPEAKER_LIMIT
+from src.conferences.models import Guest
+from src.conferences.models import GuestStatus
+from src.conferences.models import MeetingStatus
+from src.conferences.models import Message
+from src.conferences.models import Presence
+from src.conferences.models import Schedule
+from src.conferences.models import checked_text
 
 
 class Room:

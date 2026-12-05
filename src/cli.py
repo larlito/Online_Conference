@@ -7,14 +7,14 @@ from getpass import getpass
 from pathlib import Path
 from shlex import split
 
-from accounts import Account
-from accounts import Accounts
-from conferences.models import Guest
-from conferences.models import GuestStatus
-from conferences.models import Schedule
-from conferences.reports import write_attendance
-from conferences.room import Room
-from conferences.service import Conferences
+from src.accounts import Account
+from src.accounts import Accounts
+from src.conferences.models import Guest
+from src.conferences.models import GuestStatus
+from src.conferences.models import Schedule
+from src.conferences.reports import write_attendance
+from src.conferences.room import Room
+from src.conferences.service import Conferences
 
 
 @dataclass(frozen=True)

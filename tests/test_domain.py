@@ -4,12 +4,12 @@ from datetime import timedelta
 
 import pytest
 
-from accounts import Account
-from accounts import Accounts
-from conferences.models import GuestStatus
-from conferences.models import MeetingStatus
-from conferences.room import Room
-from conferences.service import Conferences
+from src.accounts import Account
+from src.accounts import Accounts
+from src.conferences.models import GuestStatus
+from src.conferences.models import MeetingStatus
+from src.conferences.room import Room
+from src.conferences.service import Conferences
 from tests.conftest import ADMIN
 from tests.conftest import HOST
 from tests.conftest import PASSWORD

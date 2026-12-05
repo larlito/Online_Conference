@@ -6,9 +6,9 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from accounts import Role
-from conferences.models import GuestStatus
-from conferences.models import MeetingStatus
+from src.accounts import Role
+from src.conferences.models import GuestStatus
+from src.conferences.models import MeetingStatus
 
 
 class ErrorDTO(BaseModel):

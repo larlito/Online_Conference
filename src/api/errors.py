@@ -7,8 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from dtos.responses import ErrorDTO
-from usecases.errors import Problem
+from src.dtos.responses import ErrorDTO
+from src.usecases.errors import Problem
 
 DESCRIPTIONS = {
     400: "Данные не подходят для операции",
@@ -21,7 +21,7 @@ DESCRIPTIONS = {
 }
 
 
-def errors(*codes: int) -> dict[int, dict[str, object]]:
+def errors(*codes: int) -> dict[int | str, dict[str, object]]:
     """Возвращает описания ответов маршрута для Swagger UI."""
     return {code: {"model": ErrorDTO, "description": DESCRIPTIONS[code]} for code in codes}
 

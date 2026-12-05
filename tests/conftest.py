@@ -7,11 +7,11 @@ from datetime import timedelta
 
 import pytest
 
-from accounts import Account
-from accounts import Accounts
-from conferences.models import Schedule
-from conferences.room import Room
-from conferences.service import Conferences
+from src.accounts import Account
+from src.accounts import Accounts
+from src.conferences.models import Schedule
+from src.conferences.room import Room
+from src.conferences.service import Conferences
 
 ADMIN = "admin@example.test"
 HOST = "host@example.test"

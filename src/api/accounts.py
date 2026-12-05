@@ -2,14 +2,14 @@
 
 from fastapi import APIRouter
 
-from api.dependencies import Service
-from api.dependencies import Token
-from api.errors import errors
-from dtos.requests import AccountBlock
-from dtos.requests import Credentials
-from dtos.requests import Email
-from dtos.responses import AccountDTO
-from dtos.responses import LoginDTO
+from src.api.dependencies import Service
+from src.api.dependencies import Token
+from src.api.errors import errors
+from src.dtos.requests import AccountBlock
+from src.dtos.requests import Credentials
+from src.dtos.requests import Email
+from src.dtos.responses import AccountDTO
+from src.dtos.responses import LoginDTO
 
 sessions = APIRouter(prefix="/api/sessions", tags=["Сессии"], responses=errors(422, 503))
 accounts = APIRouter(

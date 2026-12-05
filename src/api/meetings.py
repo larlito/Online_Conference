@@ -5,26 +5,26 @@ from typing import Annotated
 from fastapi import APIRouter
 from fastapi import Path
 
-from api.dependencies import Service
-from api.dependencies import Token
-from api.errors import errors
-from conferences.models import Schedule
-from conferences.room import Room
-from dtos.requests import ChatInput
-from dtos.requests import ConnectionAction
-from dtos.requests import DeviceAction
-from dtos.requests import GuestApplication
-from dtos.requests import MeetingAction
-from dtos.requests import MeetingInput
-from dtos.requests import Moderation
-from dtos.responses import GuestDTO
-from dtos.responses import GuestTicketDTO
-from dtos.responses import MeetingDTO
-from dtos.responses import MessageDTO
-from dtos.responses import ReportDTO
-from dtos.responses import ResultDTO
-from dtos.responses import RoomDTO
-from usecases.service import connected_guests
+from src.api.dependencies import Service
+from src.api.dependencies import Token
+from src.api.errors import errors
+from src.conferences.models import Schedule
+from src.conferences.room import Room
+from src.dtos.requests import ChatInput
+from src.dtos.requests import ConnectionAction
+from src.dtos.requests import DeviceAction
+from src.dtos.requests import GuestApplication
+from src.dtos.requests import MeetingAction
+from src.dtos.requests import MeetingInput
+from src.dtos.requests import Moderation
+from src.dtos.responses import GuestDTO
+from src.dtos.responses import GuestTicketDTO
+from src.dtos.responses import MeetingDTO
+from src.dtos.responses import MessageDTO
+from src.dtos.responses import ReportDTO
+from src.dtos.responses import ResultDTO
+from src.dtos.responses import RoomDTO
+from src.usecases.service import connected_guests
 
 ResourceId = Annotated[int, Path(ge=1, le=2147483647, examples=[1])]
 meetings = APIRouter(prefix="/api/meetings", tags=["Встречи"], responses=errors(401, 403, 422, 503))

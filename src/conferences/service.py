@@ -3,12 +3,12 @@
 from collections.abc import Callable
 from datetime import datetime
 
-from accounts import Account
-from accounts import Role
-from conferences.models import Guest
-from conferences.models import MeetingStatus
-from conferences.models import Schedule
-from conferences.room import Room
+from src.accounts import Account
+from src.accounts import Role
+from src.conferences.models import Guest
+from src.conferences.models import MeetingStatus
+from src.conferences.models import Schedule
+from src.conferences.room import Room
 
 
 class Conferences:

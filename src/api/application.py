@@ -16,23 +16,23 @@ from sqlalchemy.orm import sessionmaker
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
-from api.accounts import accounts
-from api.accounts import sessions
-from api.errors import conflict_handler
-from api.errors import http_handler
-from api.errors import integrity_handler
-from api.errors import problem_handler
-from api.errors import storage_handler
-from api.errors import validation_handler
-from api.meetings import guests
-from api.meetings import meetings
-from api.meetings import room
-from storage.database import database_url
-from storage.database import make_engine
-from usecases.errors import Problem
-from usecases.service import ConferenceService
-from web.pages import DIRECTORY
-from web.pages import pages
+from src.api.accounts import accounts
+from src.api.accounts import sessions
+from src.api.dependencies import service_for_session
+from src.api.errors import conflict_handler
+from src.api.errors import http_handler
+from src.api.errors import integrity_handler
+from src.api.errors import problem_handler
+from src.api.errors import storage_handler
+from src.api.errors import validation_handler
+from src.api.meetings import guests
+from src.api.meetings import meetings
+from src.api.meetings import room
+from src.storage.database import database_url
+from src.storage.database import make_engine
+from src.usecases.errors import Problem
+from src.web.pages import DIRECTORY
+from src.web.pages import pages
 
 
 def system_clock() -> datetime:
@@ -49,7 +49,7 @@ def bootstrap_admin(app: FastAPI) -> None:
     if not email or not password:
         raise RuntimeError("Задайте одновременно ADMIN_EMAIL и ADMIN_PASSWORD.")
     with app.state.sessions.begin() as session:
-        ConferenceService(session, app.state.clock).bootstrap(email, password)
+        service_for_session(session, app.state.clock).bootstrap(email, password)
 
 
 @asynccontextmanager
@@ -84,12 +84,12 @@ def create_app(
     app.state.admin_password = (
         admin_password if admin_password is not None else os.environ.get("ADMIN_PASSWORD")
     )
-    app.add_exception_handler(Problem, problem_handler)
-    app.add_exception_handler(RequestValidationError, validation_handler)
-    app.add_exception_handler(ValueError, conflict_handler)
-    app.add_exception_handler(IntegrityError, integrity_handler)
-    app.add_exception_handler(SQLAlchemyError, storage_handler)
-    app.add_exception_handler(HTTPException, http_handler)
+    app.exception_handler(Problem)(problem_handler)
+    app.exception_handler(RequestValidationError)(validation_handler)
+    app.exception_handler(ValueError)(conflict_handler)
+    app.exception_handler(IntegrityError)(integrity_handler)
+    app.exception_handler(SQLAlchemyError)(storage_handler)
+    app.exception_handler(HTTPException)(http_handler)
     for router in (sessions, accounts, meetings, guests, room):
         app.include_router(router)
     app.include_router(pages)

@@ -8,18 +8,20 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
 
-from accounts import Account
-from conferences.room import Room
-from storage.mappers import to_account_row
-from storage.mappers import token_hash
-from storage.mappers import update_room
-from storage.models import AccountRow
-from storage.models import GuestRow
-from storage.models import MeetingRow
-from storage.models import SessionRow
+from src.accounts import Account
+from src.conferences.room import Room
+from src.storage.contracts import AccountRepository
+from src.storage.contracts import RoomRepository
+from src.storage.mappers import AccountMapper
+from src.storage.mappers import RoomMapper
+from src.storage.mappers import token_hash
+from src.storage.models import AccountRow
+from src.storage.models import GuestRow
+from src.storage.models import MeetingRow
+from src.storage.models import SessionRow
 
 
-class AccountRepository:
+class SqlAlchemyAccountRepository(AccountRepository):
     """Доступ к учётным записям, ролям и сессиям."""
 
     def __init__(self, session: Session) -> None:
@@ -34,7 +36,7 @@ class AccountRepository:
 
     def add(self, account: Account) -> None:
         """Регистрирует профиль в текущей транзакции."""
-        self.session.add(to_account_row(account))
+        self.session.add(AccountMapper.to_row(account))
 
     def open_session(self, token: str, email: str, expires_at: datetime) -> None:
         """Сохраняет хеш токена, адрес и срок действия."""
@@ -51,7 +53,7 @@ class AccountRepository:
         self.session.execute(delete(SessionRow).where(SessionRow.account_email == email))
 
 
-class RoomRepository:
+class SqlAlchemyRoomRepository(RoomRepository):
     """Доступ к агрегатам комнат и их дочерним записям."""
 
     def __init__(self, session: Session) -> None:
@@ -61,7 +63,7 @@ class RoomRepository:
     def add(self, room: Room) -> None:
         """Добавляет встречу и возвращает ей выданный базой номер."""
         row = MeetingRow()
-        update_room(row, room)
+        RoomMapper.update_row(row, room)
         self.session.add(row)
         self.session.flush()
         room.id = row.id
@@ -90,7 +92,7 @@ class RoomRepository:
         )
 
     @staticmethod
-    def _query() -> Select[tuple[MeetingRow]]:
+    def _query() -> Select[MeetingRow]:
         """Сериализует изменения агрегата в PostgreSQL и загружает дочерние записи."""
         return (
             select(MeetingRow)

@@ -13,4 +13,4 @@ RUN useradd --uid 10001 --no-create-home appuser
 USER appuser
 ENV APP_HOST=0.0.0.0 PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && exec python src/main.py"]
+CMD ["sh", "-c", "alembic upgrade head && exec python -m src.main"]

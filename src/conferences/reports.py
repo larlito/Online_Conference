@@ -6,9 +6,9 @@ from datetime import datetime
 from io import StringIO
 from pathlib import Path
 
-from conferences.models import MeetingStatus
-from conferences.models import Presence
-from conferences.room import Room
+from src.conferences.models import MeetingStatus
+from src.conferences.models import Presence
+from src.conferences.room import Room
 
 
 def write_attendance(room: Room, directory: Path) -> Path:
